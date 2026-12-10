@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch AI — Watch &amp; Discover Movies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --nf-black: #141414;
+      --nf-darker: #0b0b0b;
+      --nf-card: #181818;
+      --nf-card-hover: #222222;
+      --nf-red: #e50914;
+      --nf-red-hover: #f40612;
+      --nf-text: #ffffff;
+      --nf-muted: #b3b3b3;
+      --nf-subtle: #737373;
+      --nf-green: #46d369;
+      --nf-amber: #f5c518;
+      --nf-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--nf-black);
+      color: var(--nf-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* TOP NAVBAR */
+    .nf-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: 68px;
+      padding: 0 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: background-color 0.3s ease;
+    }
+
+    .nf-nav.scrolled {
+      background: #141414;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .nf-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nf-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      color: var(--nf-red);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nf-logo span.ai-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: var(--nf-red);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      vertical-align: middle;
+    }
+
+    .nf-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nf-link {
+      background: none;
+      border: none;
+      color: #e5e5e5;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 6px 2px;
+      position: relative;
+    }
+
+    .nf-link:hover { color: #b3b3b3; }
+    .nf-link.active {
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .nf-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background: var(--nf-red);
+    }
+
+    .nf-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .nf-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .nf-search-input {
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff;
+      padding: 7px 34px 7px 14px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      width: 240px;
+      transition: width 0.25s ease, border-color 0.2s;
+      outline: none;
+    }
+
+    .nf-search-input:focus {
+      width: 310px;
+      border-color: #fff;
+      background: rgba(0, 0, 0, 0.92);
+    }
+
+    .nf-search-icon {
+      position: absolute;
+      right: 10px;
+      color: #ccc;
+      pointer-events: none;
+      font-size: 0.9rem;
+    }
+
+    .nf-autocomplete {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      width: 340px;
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      z-index: 1200;
+      display: none;
+    }
+
+    .nf-ac-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.15s;
+    }
+    .nf-ac-item:hover { background: #262626; }
+    .nf-ac-item img {
+      width: 34px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 3px;
+      background: #2a2a2a;
+    }
+
+    .nf-profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nf-profile-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .nf-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--nf-red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* HERO BILLBOARD */
+    .nf-hero {
+      position: relative;
+      height: 76vh;
+      min-height: 500px;
+      max-height: 760px;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 4% 90px 4%;
+      background-size: cover;
+      background-position: center 20%;
+      background-color: #0d0d0d;
+      margin-bottom: -48px;
+    }
+
+    .nf-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(20, 20, 20, 0.94) 0%, rgba(20, 20, 20, 0.55) 45%, rgba(20, 20, 20, 0.1) 100%),
+        linear-gradient(0deg, #141414 0%, rgba(20, 20, 20, 0.6) 28%, rgba(20, 20, 20, 0) 60%);
+    }
+
+    .nf-hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+    }
+
+    .nf-hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #e5e5e5;
+      margin-bottom: 10px;
+    }
+    .nf-hero-tag .n-badge {
+      color: var(--nf-red);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .nf-hero-title {
+      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.06;
+      margin-bottom: 14px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .nf-hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .match-badge { color: var(--nf-green); font-weight: 700; }
+    .age-box {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 1px 6px;
+      font-size: 0.76rem;
+      color: #ddd;
+    }
+
+    .nf-hero-desc {
+      color: #e5e5e5;
+      font-size: 1rem;
+      line-height: 1.48;
+      margin-bottom: 22px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .nf-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nf-white {
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      border-radius: 4px;
+      padding: 11px 24px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s;
+    }
+    .btn-nf-white:hover { background: rgba(255, 255, 255, 0.8); }
+
+    .btn-nf-gray {
+      background: rgba(109, 109, 110, 0.72);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s;
+      backdrop-filter: blur(6px);
+    }
+    .btn-nf-gray:hover { background: rgba(109, 109, 110, 0.48); }
+
+    .btn-nf-red {
+      background: var(--nf-red);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .btn-nf-red:hover { background: var(--nf-red-hover); }
+
+    .btn-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      background: rgba(20, 20, 20, 0.72);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.18s;
+    }
+    .btn-circle:hover { border-color: #fff; transform: scale(1.08); }
+    .btn-circle.active { border-color: var(--nf-green); background: rgba(70, 211, 105, 0.2); }
+    .btn-circle.active-neg { border-color: var(--nf-red); background: rgba(229, 9, 20, 0.25); }
+
+    /* MAIN CONTAINER */
+    .nf-main {
+      position: relative;
+      z-index: 3;
+      padding-bottom: 64px;
+    }
+
+    .nf-page-pad {
+      padding: 94px 4% 60px 4%;
+    }
+
+    /* HORIZONTAL CAROUSEL ROWS */
+    .nf-row {
+      margin-bottom: 34px;
+      position: relative;
+    }
+
+    .nf-row-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 4%;
+      margin-bottom: 10px;
+    }
+
+    .nf-row-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #e5e5e5;
+    }
+
+    .nf-slider-wrap {
+      position: relative;
+    }
+
+    .nf-slider {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 14px 4%;
+      scrollbar-width: none;
+    }
+    .nf-slider::-webkit-scrollbar { display: none; }
+
+    .nf-arrow {
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      width: 46px;
+      z-index: 20;
+      background: rgba(20, 20, 20, 0.65);
+      border: none;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nf-slider-wrap:hover .nf-arrow { opacity: 1; }
+    .nf-arrow:hover { background: rgba(20, 20, 20, 0.9); }
+    .nf-arrow.left { left: 0; border-radius: 0 6px 6px 0; }
+    .nf-arrow.right { right: 0; border-radius: 6px 0 0 6px; }
+
+    /* MOVIE GRID */
+    .nf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 18px 14px;
+    }
+
+    /* NETFLIX CARD */
+    .nf-card {
+      position: relative;
+      flex: 0 0 185px;
+      border-radius: 6px;
+      background: var(--nf-card);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.26s ease;
+    }
+
+    .nf-grid .nf-card { flex: unset; width: 100%; }
+
+    .nf-card:hover {
+      transform: scale(1.07);
+      z-index: 15;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
+    }
+
+    .nf-card-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      background: #202020;
+      overflow: hidden;
+    }
+
+    .nf-card-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nf-poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      background: linear-gradient(145deg, #252525, #141414);
+      color: #a3a3a3;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .nf-card-rating {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      color: var(--nf-amber);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .nf-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(16, 16, 16, 0.98) 0%, rgba(16, 16, 16, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+    }
+
+    .nf-card:hover .nf-card-overlay { opacity: 1; }
+
+    .nf-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .nf-card-actions .btn-circle {
+      width: 30px;
+      height: 30px;
+      font-size: 0.78rem;
+      border-width: 1.5px;
+    }
+
+    .nf-card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+
+    .nf-card-sub {
+      font-size: 0.74rem;
+      color: var(--nf-green);
+      font-weight: 600;
+    }
+
+    .nf-card-below {
+      padding: 9px 10px 10px 10px;
+      background: var(--nf-card);
+    }
+
+    .nf-card-below-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #f3f3f3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nf-explain-box {
+      margin-top: 6px;
+      font-size: 0.73rem;
+      line-height: 1.28;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 2px solid #60a5fa;
+      padding: 4px 6px;
+      border-radius: 3px;
+    }
+
+    /* MOOD PILLS */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 18px 0 22px 0;
+    }
+
+    .mood-pill {
+      background: #1f1f1f;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e5e5e5;
+      border-radius: 6px;
+      padding: 13px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .mood-pill:hover {
+      background: #2a2a2a;
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-2px);
+    }
+    .mood-pill.active {
+      background: var(--nf-red);
+      border-color: var(--nf-red);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
+    }
+
+    /* SECTION HEADERS & CHIPS */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .section-head h1 { font-size: 2rem; font-weight: 800; }
+    .section-sub { color: var(--nf-muted); font-size: 0.94rem; margin-top: 4px; }
+
+    .chip {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e5e5e5;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin: 0 6px 8px 0;
+    }
+    .chip.selected {
+      background: var(--nf-red);
+      border-color: var(--nf-red);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nf-select {
+      background: #1f1f1f;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    /* STATS BAR */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .stat-val { font-size: 1.55rem; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 0.78rem; color: var(--nf-muted); margin-top: 2px; }
+
+    /* AUTH & PROFILE PANELS */
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      max-width: 880px;
+      margin: 16px auto;
+    }
+
+    .nf-panel {
+      background: rgba(24, 24, 24, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 26px;
+    }
+    .nf-panel h2 { font-size: 1.45rem; margin-bottom: 16px; }
+
+    .nf-field { margin-bottom: 14px; }
+    .nf-field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--nf-muted);
+      margin-bottom: 6px;
+    }
+    .nf-input {
+      width: 100%;
+      background: #333333;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: #fff;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .nf-input:focus { background: #3f3f3f; border-color: #fff; }
+
+    /* WATCHLIST ITEMS */
+    .wl-row {
+      display: flex;
+      gap: 16px;
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .wl-row img {
+      width: 72px;
+      height: 108px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #262626;
+      cursor: pointer;
+    }
+    .wl-info { flex: 1; min-width: 220px; }
+    .wl-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .star-bar { display: inline-flex; gap: 3px; }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: #555;
+      transition: color 0.12s, transform 0.12s;
+    }
+    .star-btn.filled { color: var(--nf-amber); }
+    .star-btn:hover { transform: scale(1.18); color: var(--nf-amber); }
+
+    /* NETFLIX DETAILS MODAL */
+    .nf-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 2000;
+      display: none;
+      overflow-y: auto;
+      padding: 36px 16px;
+    }
+    .nf-modal-backdrop.open { display: block; }
+
+    .nf-modal {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #181818;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+      position: relative;
+    }
+
+    .nf-modal-hero {
+      position: relative;
+      height: 390px;
+      background-size: cover;
+      background-position: center 22%;
+      background-color: #111;
+      display: flex;
+      align-items: flex-end;
+      padding: 28px 34px;
+    }
+    .nf-modal-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #181818 0%, rgba(24, 24, 24, 0.45) 55%, rgba(0, 0, 0, 0.25) 100%);
+    }
+    .nf-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .nf-modal-hero-inner { position: relative; z-index: 2; width: 100%; }
+    .nf-modal-body { padding: 14px 34px 34px 34px; }
+    .nf-trailer-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      display: none;
+    }
+    .nf-trailer-box.active { display: block; }
+    .nf-trailer-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* TOAST */
+    .nf-toast {
+      position: fixed;
+      bottom: 26px;
+      right: 26px;
+      z-index: 3000;
+      background: #222;
+      border-left: 4px solid var(--nf-red);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .nf-links { gap: 10px; }
+      .nf-link { font-size: 0.8rem; }
+      .nf-search-input { width: 140px; }
+      .nf-search-input:focus { width: 190px; }
+      .nf-hero { height: 64vh; padding-bottom: 65px; }
+      .nf-card { flex: 0 0 148px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="nf-nav" id="navbar">
+    <div class="nf-nav-left">
+      <div class="nf-logo" onclick="navigate('home')">
+        CINEMATCH <span class="ai-tag">AI</span>
+      </div>
+      <nav class="nf-links">
+        <button class="nf-link active" data-view="home" onclick="navigate('home')">Home</button>
+        <button class="nf-link" data-view="for_you" onclick="navigate('for_you')">For You</button>
+        <button class="nf-link" data-view="mood" onclick="navigate('mood')">Discover by Mood</button>
+        <button class="nf-link" data-view="watchlist" onclick="navigate('watchlist')">My List</button>
+        <button class="nf-link" data-view="profile" onclick="navigate('profile')">Profile</button>
+      </nav>
+    </div>
+
+    <div class="nf-nav-right">
+      <div class="nf-search-wrap">
+        <input id="navSearchInput" class="nf-search-input" type="text" placeholder="Titles, genres, movies..." autocomplete="off" />
+        <span class="nf-search-icon">🔍</span>
+        <div class="nf-autocomplete" id="navAutocomplete"></div>
+      </div>
+      <button class="nf-profile-btn" onclick="navigate('profile')" id="navProfileBtn">
+        <span class="nf-avatar" id="navAvatar">?</span>
+        <span id="navUsername">Sign In</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- APP ROOT -->
+  <main id="appRoot"></main>
+
+  <!-- DETAILS MODAL -->
+  <div class="nf-modal-backdrop" id="detailsModal" onclick="if(event.target===this) closeModal()">
+    <div class="nf-modal" id="detailsModalContent"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="nf-toast" id="toast"></div>
+
+<script>
+const state = {
+  view: 'home',
+  token: localStorage.getItem('cinematch_token') || null,
+  profile: null,
+  meta: null,
+  selectedMood: 'happy',
+  moodLanguage: 'all',
+  watchlistFilter: 'all',
+  searchQuery: '',
+  heroMovie: null,
+  movies: {},
+};
+
+function registerMovie(m) {
+  if (!m) return 0;
+  const tid = Number(m.tmdb_id || m.id || 0);
+  if (tid) {
+    const prev = state.movies[tid] || {};
+    state.movies[tid] = { ...prev, ...m, tmdb_id: tid };
+  }
+  return tid;
+}
+
+const wlIds = () => new Set((state.profile?.watchlist || []).map(w => Number(w.tmdb_id)));
+const fbMap = () => Object.fromEntries((state.profile?.feedback || []).map(f => [Number(f.tmdb_id), f.feedback]));
+const ratingMap = () => Object.fromEntries((state.profile?.ratings || []).map(r => [Number(r.tmdb_id), Number(r.rating)]));
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+}
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+  if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, { ...opts, headers });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) {
+    const errMsg = (data && data.detail) ? data.detail : `HTTP ${res.status}`;
+    if (res.status === 401 && state.token && !path.startsWith('/auth/')) {
+      state.token = null;
+      state.profile = null;
+      localStorage.removeItem('cinematch_token');
+      updateNavUser();
+    }
+    throw new Error(errMsg);
+  }
+  return data;
+}
+
+function updateNavUser() {
+  const u = state.profile?.user;
+  const av = document.getElementById('navAvatar');
+  const name = document.getElementById('navUsername');
+  if (u) {
+    const disp = u.display_name || u.username;
+    av.textContent = disp.charAt(0).toUpperCase();
+    name.textContent = disp;
+  } else {
+    av.textContent = '?';
+    name.textContent = 'Sign In';
+  }
+}
+
+async function refreshProfile() {
+  if (!state.token) {
+    state.profile = null;
+    updateNavUser();
+    return;
+  }
+  try {
+    state.profile = await api('/profile');
+  } catch {
+    state.profile = null;
+  }
+  updateNavUser();
+}
+
+function moviePayload(m) {
+  const genres = (m.genres || []).map(g => typeof g === 'string' ? g : g.name).filter(Boolean);
+  return {
+    tmdb_id: Number(m.tmdb_id || m.id),
+    title: m.title || 'Untitled',
+    poster_url: m.poster_url || (m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : null),
+    release_date: m.release_date || null,
+    vote_average: m.vote_average ?? null,
+    genres,
+    language: m.language || m.original_language || 'en',
+  };
+}
+
+async function toggleWatchlist(movie, ev) {
+  if (ev) ev.stopPropagation();
+  if (!movie) return;
+  if (!state.token) { showToast('Sign in on Profile to save movies to My List.'); return; }
+  const tid = Number(movie.tmdb_id || movie.id);
+  const saved = wlIds().has(tid);
+  try {
+    if (saved) {
+      await api(`/watchlist/${tid}`, { method: 'DELETE' });
+      showToast(`Removed "${movie.title}" from My List`);
+    } else {
+      await api('/watchlist', { method: 'POST', body: JSON.stringify(moviePayload(movie)) });
+      showToast(`Added "${movie.title}" to My List`);
+    }
+    await refreshProfile();
+    syncMovieControls(tid);
+    if (state.view === 'watchlist') renderWatchlist();
+  } catch (e) { showToast(e.message); }
+}
+
+async function toggleWatchlistById(tid, ev) {
+  if (ev) ev.stopPropagation();
+  return toggleWatchlist(state.movies[Number(tid)], ev);
+}
+
+async function sendFeedback(movie, type, ev) {
+  if (ev) ev.stopPropagation();
+  if (!movie) return;
+  if (!state.token) { showToast('Sign in on Profile to like or dislike movies.'); return; }
+  const tid = Number(movie.tmdb_id || movie.id);
+  const current = fbMap()[tid];
+  try {
+    if (current === type) {
+      await api(`/feedback/${tid}`, { method: 'DELETE' });
+      showToast(`Cleared feedback for "${movie.title}"`);
+    } else {
+      const payload = { ...moviePayload(movie), feedback: type };
+      await api('/feedback', { method: 'POST', body: JSON.stringify(payload) });
+      showToast(type === 'like' ? `Liked "${movie.title}" 👍` : `Disliked "${movie.title}" 👎`);
+    }
+    await refreshProfile();
+    syncMovieControls(tid);
+    if (state.view === 'for_you') renderForYou();
+  } catch (e) { showToast(e.message); }
+}
+
+async function sendFeedbackById(tid, type, ev) {
+  if (ev) ev.stopPropagation();
+  return sendFeedback(state.movies[Number(tid)], type, ev);
+}
+
+function syncMovieControls(tid) {
+  const saved = wlIds().has(Number(tid));
+  const fb = fbMap()[Number(tid)];
+  document.querySelectorAll(`[data-wl-id="${tid}"]`).forEach(btn => {
+    if (btn.dataset.wlMode === 'text') {
+      btn.textContent = saved ? '✓ In My List' : '+ My List';
+    } else {
+      btn.textContent = saved ? '✓' : '+';
+      btn.classList.toggle('active', saved);
+      btn.title = saved ? 'In My List' : 'Add to My List';
+    }
+  });
+  document.querySelectorAll(`[data-fb-like="${tid}"]`).forEach(btn => {
+    btn.classList.toggle('active', fb === 'like');
+  });
+  document.querySelectorAll(`[data-fb-dislike="${tid}"]`).forEach(btn => {
+    btn.classList.toggle('active-neg', fb === 'dislike');
+  });
+}
+
+function handlePosterError(imgEl, tid) {
+  const m = state.movies[Number(tid)];
+  const title = m?.title || 'Movie';
+  const div = document.createElement('div');
+  div.className = 'nf-poster-fallback';
+  div.innerHTML = `🎬<br/>${esc(title)}`;
+  imgEl.replaceWith(div);
+}
+
+function buildCardHTML(m, opts = {}) {
+  const tid = registerMovie(m);
+  const title = m.title || 'Untitled';
+  const poster = m.poster_url || (m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : null);
+  const year = (m.release_date || '').slice(0, 4);
+  const rating = m.vote_average ? Number(m.vote_average).toFixed(1) : null;
+  const saved = wlIds().has(tid) || Boolean(m.in_watchlist);
+  const fb = fbMap()[tid] || m.user_feedback;
+
+  return `
+    <div class="nf-card" onclick="openModal(${tid})">
+      <div class="nf-card-poster">
+        ${poster ? `<img src="${esc(poster)}" alt="${esc(title)}" loading="lazy" onerror="handlePosterError(this, ${tid})" />` : `<div class="nf-poster-fallback">🎬<br/>${esc(title)}</div>`}
+        ${rating ? `<div class="nf-card-rating">★ ${rating}</div>` : ''}
+        <div class="nf-card-overlay">
+          <div class="nf-card-actions">
+            <button class="btn-circle" title="Details" onclick="event.stopPropagation(); openModal(${tid})">▶</button>
+            <button class="btn-circle ${saved ? 'active' : ''}" data-wl-id="${tid}" title="${saved ? 'In My List' : 'Add to My List'}" onclick="event.stopPropagation(); toggleWatchlistById(${tid}, event)">${saved ? '✓' : '+'}</button>
+            <button class="btn-circle ${fb === 'like' ? 'active' : ''}" data-fb-like="${tid}" title="Like" onclick="event.stopPropagation(); sendFeedbackById(${tid}, 'like', event)">👍</button>
+            <button class="btn-circle ${fb === 'dislike' ? 'active-neg' : ''}" data-fb-dislike="${tid}" title="Dislike" onclick="event.stopPropagation(); sendFeedbackById(${tid}, 'dislike', event)">👎</button>
+          </div>
+          <div class="nf-card-title">${esc(title)}</div>
+          <div class="nf-card-sub">${year ? esc(year) + ' • ' : ''}${rating ? Math.min(99, Math.round(Number(rating) * 10 + 12)) + '% Match' : 'CineMatch Pick'}</div>
+        </div>
+      </div>
+      ${(opts.showBelow || opts.showExplain) ? `
+        <div class="nf-card-below">
+          <div class="nf-card-below-title">${esc(title)}</div>
+          ${opts.showExplain && m.explanation ? `<div class="nf-explain-box">💡 ${esc(m.explanation)}</div>` : ''}
+        </div>` : ''}
+    </div>
+  `;
+}
+
+function buildRowHTML(rowId, title, movies, opts = {}) {
+  if (!movies || !movies.length) return '';
+  return `
+    <section class="nf-row">
+      <div class="nf-row-header"><h2 class="nf-row-title">${esc(title)}</h2></div>
+      <div class="nf-slider-wrap">
+        <button class="nf-arrow left" onclick="scrollRow('${rowId}', -1)">‹</button>
+        <div class="nf-slider" id="${rowId}">
+          ${movies.map(m => buildCardHTML(m, opts)).join('')}
+        </div>
+        <button class="nf-arrow right" onclick="scrollRow('${rowId}', 1)">›</button>
+      </div>
+    </section>
+  `;
+}
+
+function scrollRow(id, dir) {
+  const el = document.getElementById(id);
+  if (el) el.scrollBy({ left: dir * 680, behavior: 'smooth' });
+}
+
+async function renderHome() {
+  const root = document.getElementById('appRoot');
+  root.innerHTML = `<div class="nf-page-pad"><p style="color:#b3b3b3;">Loading CineMatch AI cinema catalog...</p></div>`;
+
+  const [trending, popular, topRated, nowPlaying, upcoming] = await Promise.all([
+    api('/home?category=trending&limit=18'),
+    api('/home?category=popular&limit=18'),
+    api('/home?category=top_rated&limit=18'),
+    api('/home?category=now_playing&limit=18'),
+    api('/home?category=upcoming&limit=18'),
+  ]);
+
+  let personalRow = '';
+  if (state.token) {
+    try {
+      const pers = await api('/recommend/personalized?limit=15');
+      personalRow = buildRowHTML('row_personal', 'Top Picks For You', pers.recommendations, { showBelow: true, showExplain: true });
+    } catch {}
+  }
+
+  const heroCandidate = trending[0] || popular[0];
+  let heroDetails = heroCandidate;
+  if (heroCandidate) {
+    try { heroDetails = await api(`/movie/id/${heroCandidate.tmdb_id}`); } catch {}
+  }
+  state.heroMovie = heroDetails;
+
+  const backdrop = heroDetails?.backdrop_url || heroDetails?.poster_url || '';
+  const heroTid = registerMovie(heroDetails);
+  const heroSaved = heroTid && wlIds().has(Number(heroTid));
+  const heroFb = heroTid ? fbMap()[Number(heroTid)] : null;
+  const heroRating = heroDetails?.vote_average ? `${Math.min(99, Math.round(heroDetails.vote_average * 10 + 12))}% Match` : '96% Match';
+  const heroYear = (heroDetails?.release_date || '').slice(0, 4);
+
+  root.innerHTML = `
+    ${heroDetails ? `
+      <section class="nf-hero" style="background-image: url('${esc(backdrop)}')">
+        <div class="nf-hero-content">
+          <div class="nf-hero-tag"><span class="n-badge">C</span> TRENDING #1 ON CINEMATCH</div>
+          <h1 class="nf-hero-title">${esc(heroDetails.title)}</h1>
+          <div class="nf-hero-meta">
+            <span class="match-badge">${heroRating}</span>
+            ${heroYear ? `<span>${esc(heroYear)}</span>` : ''}
+            <span class="age-box">HD</span>
+            ${heroDetails.vote_average ? `<span>★ ${Number(heroDetails.vote_average).toFixed(1)}</span>` : ''}
+          </div>
+          <p class="nf-hero-desc">${esc(heroDetails.overview || 'Discover personalized recommendations and mood-curated cinema powered by CineMatch AI.')}</p>
+          <div class="nf-hero-actions">
+            ${heroDetails.trailer_embed_url ? `<button class="btn-nf-white" onclick="openModal(${heroTid}, true)">▶ Play Trailer</button>` : ''}
+            <button class="${heroDetails.trailer_embed_url ? 'btn-nf-gray' : 'btn-nf-white'}" onclick="openModal(${heroTid})">ⓘ More Info</button>
+            <button class="btn-nf-gray" data-wl-id="${heroTid}" data-wl-mode="text" onclick="toggleWatchlistById(${heroTid}, event)">${heroSaved ? '✓ In My List' : '+ My List'}</button>
+            <button class="btn-circle ${heroFb === 'like' ? 'active' : ''}" data-fb-like="${heroTid}" title="Like" onclick="sendFeedbackById(${heroTid}, 'like', event)">👍</button>
+            <button class="btn-circle ${heroFb === 'dislike' ? 'active-neg' : ''}" data-fb-dislike="${heroTid}" title="Dislike" onclick="sendFeedbackById(${heroTid}, 'dislike', event)">👎</button>
+          </div>
+        </div>
+      </section>
+    ` : '<div style="height:82px;"></div>'}
+    <div class="nf-main">
+      ${personalRow}
+      ${buildRowHTML('row_trending', 'Trending Now', trending)}
+      ${buildRowHTML('row_popular', 'Popular on CineMatch', popular)}
+      ${buildRowHTML('row_top', 'Top Rated Masterpieces', topRated)}
+      ${buildRowHTML('row_now', 'Now Playing', nowPlaying)}
+      ${buildRowHTML('row_upcoming', 'Coming Soon', upcoming)}
+    </div>
+  `;
+}
+
+async function renderForYou() {
+  const root = document.getElementById('appRoot');
+  if (!state.token) {
+    root.innerHTML = `
+      <div class="nf-page-pad">
+        <div class="nf-panel" style="max-width:560px; margin:40px auto; text-align:center;">
+          <h2>✨ Personalized For You</h2>
+          <p class="section-sub" style="margin-bottom:20px;">Sign in or create a free profile so CineMatch AI can learn your favourite genres, languages, ratings, and likes.</p>
+          <button class="btn-nf-red" onclick="navigate('profile')">Sign In / Create Account</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  root.innerHTML = `<div class="nf-page-pad"><p style="color:#b3b3b3;">Analyzing your taste profile &amp; TF-IDF vectors...</p></div>`;
+  try {
+    const data = await api('/recommend/personalized?limit=24');
+    const s = data.signal_summary || {};
+    root.innerHTML = `
+      <div class="nf-page-pad">
+        <div class="section-head">
+          <div>
+            <h1>✨ Recommended For You</h1>
+            <p class="section-sub">${data.is_cold_start ? 'Cold-start curation using your favourite genres & languages. Rate or like movies to unlock deep TF-IDF personalization.' : 'Ranked by your TF-IDF taste vector, genre affinity, language preference, and feedback.'}</p>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-val">${(s.favourite_genres || []).length}</div><div class="stat-lbl">Favourite Genres</div></div>
+          <div class="stat-card"><div class="stat-val">${s.ratings_count || 0}</div><div class="stat-lbl">Movies Rated</div></div>
+          <div class="stat-card"><div class="stat-val">${s.liked_count || 0} / ${s.disliked_count || 0}</div><div class="stat-lbl">Likes / Dislikes</div></div>
+          <div class="stat-card"><div class="stat-val">${s.watch_history_count || 0}</div><div class="stat-lbl">Watched</div></div>
+        </div>
+        <div class="nf-grid">
+          ${(data.recommendations || []).map(m => buildCardHTML(m, { showBelow: true, showExplain: true })).join('')}
+        </div>
+      </div>`;
+  } catch (e) {
+    root.innerHTML = `<div class="nf-page-pad"><p style="color:#f87171;">Error: ${esc(e.message)}</p></div>`;
+  }
+}
+
+async function renderMood() {
+  const root = document.getElementById('appRoot');
+  const moods = state.meta?.moods || [];
+  const langs = state.meta?.languages || [];
+
+  root.innerHTML = `
+    <div class="nf-page-pad">
+      <div class="section-head">
+        <div>
+          <h1>🎭 Discover by Mood</h1>
+          <p class="section-sub">Choose your current vibe — CineMatch AI maps genres, ratings, and popularity to curate your lineup.</p>
+        </div>
+        <div>
+          <select class="nf-select" onchange="state.moodLanguage=this.value; renderMood()">
+            <option value="all" ${state.moodLanguage==='all'?'selected':''}>All Languages</option>
+            ${langs.map(l => `<option value="${esc(l.code)}" ${state.moodLanguage===l.code?'selected':''}>${esc(l.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="mood-grid">
+        ${moods.map(m => `
+          <button class="mood-pill ${state.selectedMood === m.key ? 'active' : ''}" onclick="state.selectedMood='${m.key}'; renderMood()">
+            <span style="font-size:1.35rem;">${m.emoji}</span>
+            <span>${esc(m.label)}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div id="moodResults"><p style="color:#b3b3b3;">Loading mood picks...</p></div>
+    </div>
+  `;
+
+  try {
+    const q = new URLSearchParams({ mood: state.selectedMood, limit: '24' });
+    if (state.moodLanguage && state.moodLanguage !== 'all') q.set('language', state.moodLanguage);
+    const resp = await api(`/recommend/mood?${q.toString()}`);
+    const mInfo = resp.mood;
+    document.getElementById('moodResults').innerHTML = `
+      <div style="margin-bottom:18px;">
+        <h2 style="font-size:1.35rem; margin-bottom:6px;">${mInfo.emoji} ${esc(mInfo.label)} Vibes — <span style="color:#b3b3b3; font-weight:400; font-size:1rem;">${esc(mInfo.tagline)}</span></h2>
+        <div>${(mInfo.genres || []).map(g => `<span class="chip">${esc(g)}</span>`).join('')}</div>
+      </div>
+      <div class="nf-grid">
+        ${(resp.recommendations || []).map(m => buildCardHTML(m, { showBelow: true, showExplain: true })).join('')}
+      </div>
+    `;
+  } catch (e) {
+    document.getElementById('moodResults').innerHTML = `<p style="color:#f87171;">${esc(e.message)}</p>`;
+  }
+}
+
+async function renderSearchResults(query) {
+  const root = document.getElementById('appRoot');
+  root.innerHTML = `<div class="nf-page-pad"><h1>Search: "${esc(query)}"</h1><p class="section-sub" style="margin-bottom:20px;">Searching movies...</p></div>`;
+  try {
+    const data = await api(`/tmdb/search?query=${encodeURIComponent(query)}`);
+    const items = (data.results || []).map(m => ({
+      tmdb_id: m.id,
+      title: m.title,
+      poster_url: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : m.poster_url,
+      release_date: m.release_date,
+      vote_average: m.vote_average,
+      overview: m.overview,
+      language: m.original_language,
+    }));
+    root.innerHTML = `
+      <div class="nf-page-pad">
+        <div class="section-head"><div><h1>Results for "${esc(query)}"</h1><p class="section-sub">${items.length} matches found</p></div></div>
+        <div class="nf-grid">
+          ${items.length ? items.map(m => buildCardHTML(m, { showBelow: true })).join('') : '<p style="color:#b3b3b3;">No matching movies found.</p>'}
+        </div>
+      </div>`;
+  } catch (e) {
+    root.innerHTML = `<div class="nf-page-pad"><p style="color:#f87171;">Search error: ${esc(e.message)}</p></div>`;
+  }
+}
+
+async function renderWatchlist() {
+  const root = document.getElementById('appRoot');
+  if (!state.token) {
+    root.innerHTML = `
+      <div class="nf-page-pad">
+        <div class="nf-panel" style="max-width:540px; margin:40px auto; text-align:center;">
+          <h2>🔖 My List</h2>
+          <p class="section-sub" style="margin-bottom:20px;">Sign in to save movies, mark them watched, and rate your favourites.</p>
+          <button class="btn-nf-red" onclick="navigate('profile')">Sign In / Create Account</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const q = state.watchlistFilter === 'all' ? '' : `?status=${state.watchlistFilter}`;
+  const items = await api(`/watchlist${q}`);
+
+  root.innerHTML = `
+    <div class="nf-page-pad">
+      <div class="section-head">
+        <div><h1>🔖 My List</h1><p class="section-sub">Your saved movies, watch status, and personal star ratings.</p></div>
+        <div>
+          ${['all','planned','watched'].map(f => `
+            <span class="chip ${state.watchlistFilter===f?'selected':''}" onclick="state.watchlistFilter='${f}'; renderWatchlist()">
+              ${f==='all'?'All Saved':f==='planned'?'To Watch':'Watched'}
+            </span>`).join('')}
+        </div>
+      </div>
+      ${items.length ? items.map(item => {
+        const tid = registerMovie(item);
+        const curRating = Number(item.user_rating || 0);
+        return `
+          <div class="wl-row">
+            <img src="${esc(item.poster_url || '')}" alt="${esc(item.title)}" onclick="openModal(${tid})" onerror="this.style.visibility='hidden'" />
+            <div class="wl-info">
+              <h3 style="cursor:pointer;" onclick="openModal(${tid})">${esc(item.title)} <span style="color:#999; font-weight:400;">(${esc((item.release_date||'').slice(0,4)||'—')})</span></h3>
+              <p style="color:#b3b3b3; font-size:0.85rem; margin:4px 0;">${item.status==='watched'?'✅ Watched':'🕒 To Watch'} • ${esc((item.genres||[]).join(', ')||'Movie')}</p>
+              <div>
+                <span style="font-size:0.8rem; color:#b3b3b3; margin-right:6px;">Your rating:</span>
+                <span class="star-bar">
+                  ${[1,2,3,4,5].map(s => `<button class="star-btn ${curRating>=s?'filled':''}" onclick="rateMovieById(${tid}, ${s})">★</button>`).join('')}
+                </span>
+              </div>
+            </div>
+            <div class="wl-actions">
+              <button class="btn-nf-gray" style="padding:8px 14px; font-size:0.85rem;" onclick="toggleWatched(${tid}, ${item.status !== 'watched'})">
+                ${item.status==='watched' ? '↩ Move to To Watch' : '✓ Mark Watched'}
+              </button>
+              <button class="btn-nf-gray" style="padding:8px 14px; font-size:0.85rem;" onclick="removeWatchlist(${tid})">🗑️ Remove</button>
+            </div>
+          </div>`;
+      }).join('') : '<p style="color:#b3b3b3;">Your list is empty. Hover any movie card and click <b>+</b> to save it here.</p>'}
+    </div>
+  `;
+}
+
+async function toggleWatched(tid, watched) {
+  await api(`/watchlist/${tid}`, { method: 'PATCH', body: JSON.stringify({ watched }) });
+  await refreshProfile();
+  showToast(watched ? 'Marked as watched ✓' : 'Moved to To Watch');
+  renderWatchlist();
+}
+
+async function removeWatchlist(tid) {
+  await api(`/watchlist/${tid}`, { method: 'DELETE' });
+  await refreshProfile();
+  showToast('Removed from My List');
+  renderWatchlist();
+}
+
+async function rateMovie(movie, rating) {
+  if (!movie) return;
+  if (!state.token) { showToast('Sign in first to rate movies.'); return; }
+  try {
+    await api('/ratings', { method: 'POST', body: JSON.stringify({ ...moviePayload(movie), rating }) });
+    await refreshProfile();
+    showToast(`Rated "${movie.title}" ${rating}★`);
+    if (document.getElementById('detailsModal').classList.contains('open')) {
+      openModal(Number(movie.tmdb_id || movie.id));
+    } else if (state.view === 'watchlist') {
+      renderWatchlist();
+    }
+  } catch (e) { showToast(e.message); }
+}
+
+async function rateMovieById(tid, rating) {
+  return rateMovie(state.movies[Number(tid)], rating);
+}
+
+function renderProfile() {
+  const root = document.getElementById('appRoot');
+  const genres = state.meta?.genres || [];
+  const langs = state.meta?.languages || [];
+
+  if (!state.token || !state.profile) {
+    root.innerHTML = `
+      <div class="nf-page-pad">
+        <div class="auth-grid">
+          <div class="nf-panel">
+            <h2>Sign In</h2>
+            <form onsubmit="handleLogin(event)">
+              <div class="nf-field"><label>Username or Email</label><input class="nf-input" id="loginIdent" required /></div>
+              <div class="nf-field"><label>Password</label><input class="nf-input" id="loginPass" type="password" required /></div>
+              <button class="btn-nf-red" type="submit" style="width:100%; margin-top:8px;">Sign In</button>
+            </form>
+          </div>
+          <div class="nf-panel">
+            <h2>Create CineMatch Account</h2>
+            <form onsubmit="handleRegister(event)">
+              <div class="nf-field"><label>Username</label><input class="nf-input" id="regUser" placeholder="alex_cinema" required /></div>
+              <div class="nf-field"><label>Email</label><input class="nf-input" id="regEmail" type="email" placeholder="alex@example.com" required /></div>
+              <div class="nf-field"><label>Display Name</label><input class="nf-input" id="regName" placeholder="Alex" /></div>
+              <div class="nf-field"><label>Password (min 6 chars)</label><input class="nf-input" id="regPass" type="password" minlength="6" required /></div>
+              <div class="nf-field">
+                <label>Pick Favourite Genres</label>
+                <div id="regGenres">${genres.map(g => `<span class="chip ${['Action','Science Fiction'].includes(g)?'selected':''}" onclick="this.classList.toggle('selected')">${esc(g)}</span>`).join('')}</div>
+              </div>
+              <button class="btn-nf-red" type="submit" style="width:100%; margin-top:8px;">Create Account</button>
+            </form>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const u = state.profile.user;
+  const prefs = state.profile.preferences || {};
+  const favGenres = new Set(prefs.favourite_genres || []);
+  const prefLangs = new Set(prefs.preferred_languages || ['en']);
+  const ratings = state.profile.ratings || [];
+  const history = state.profile.watch_history || [];
+  const liked = state.profile.liked || [];
+  const disliked = state.profile.disliked || [];
+
+  root.innerHTML = `
+    <div class="nf-page-pad">
+      <div class="section-head">
+        <div>
+          <h1>👤 ${esc(u.display_name || u.username)}</h1>
+          <p class="section-sub">@${esc(u.username)} • ${esc(u.email)}</p>
+        </div>
+        <button class="btn-nf-gray" onclick="logout()">Sign Out</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val">${ratings.length}</div><div class="stat-lbl">Ratings</div></div>
+        <div class="stat-card"><div class="stat-val">${liked.length}</div><div class="stat-lbl">Liked</div></div>
+        <div class="stat-card"><div class="stat-val">${disliked.length}</div><div class="stat-lbl">Disliked</div></div>
+        <div class="stat-card"><div class="stat-val">${history.length}</div><div class="stat-lbl">Watched</div></div>
+        <div class="stat-card"><div class="stat-val">${(state.profile.watchlist||[]).length}</div><div class="stat-lbl">My List</div></div>
+      </div>
+
+      <div class="nf-panel" style="margin-bottom:24px;">
+        <h2>🎛️ Taste Preferences</h2>
+        <div class="nf-field"><label>Display Name</label><input class="nf-input" id="prefName" value="${esc(u.display_name)}" style="max-width:340px;" /></div>
+        <div class="nf-field">
+          <label>Favourite Genres</label>
+          <div id="prefGenres">${genres.map(g => `<span class="chip ${favGenres.has(g)?'selected':''}" onclick="this.classList.toggle('selected')">${esc(g)}</span>`).join('')}</div>
+        </div>
+        <div class="nf-field">
+          <label>Preferred Languages</label>
+          <div id="prefLangs">${langs.map(l => `<span class="chip ${prefLangs.has(l.code)?'selected':''}" data-code="${esc(l.code)}" onclick="this.classList.toggle('selected')">${esc(l.name)}</span>`).join('')}</div>
+        </div>
+        <button class="btn-nf-red" onclick="savePreferences()">Save Preferences</button>
+      </div>
+
+      <div class="auth-grid" style="max-width:none;">
+        <div class="nf-panel">
+          <h2>⭐ My Ratings (${ratings.length})</h2>
+          ${ratings.length ? ratings.map(r => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); cursor:pointer;" onclick="openModal(${r.tmdb_id})"><span>${esc(r.title)}</span><span style="color:var(--nf-amber); font-weight:700;">★ ${r.rating}</span></div>`).join('') : '<p style="color:#b3b3b3;">No ratings yet.</p>'}
+        </div>
+        <div class="nf-panel">
+          <h2>📺 Watch History (${history.length})</h2>
+          ${history.length ? history.map(h => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); cursor:pointer;" onclick="openModal(${h.tmdb_id})"><span>${esc(h.title)}</span><span style="color:#888; font-size:0.8rem;">${esc((h.watched_at||'').slice(0,10))}</span></div>`).join('') : '<p style="color:#b3b3b3;">No watch history yet.</p>'}
+        </div>
+      </div>
+
+      <div class="auth-grid" style="max-width:none; margin-top:20px;">
+        <div class="nf-panel">
+          <h2>👍 Liked Movies (${liked.length})</h2>
+          ${liked.length ? liked.map(item => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+              <span style="cursor:pointer;" onclick="openModal(${item.tmdb_id})">${esc(item.title)}</span>
+              <button class="btn-nf-gray" style="padding:4px 10px; font-size:0.78rem;" onclick="clearFeedbackFromProfile(${item.tmdb_id}, event)">Remove</button>
+            </div>`).join('') : '<p style="color:#b3b3b3;">No liked movies yet. Click 👍 on any movie card!</p>'}
+        </div>
+        <div class="nf-panel">
+          <h2>👎 Disliked Movies (${disliked.length})</h2>
+          ${disliked.length ? disliked.map(item => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+              <span style="cursor:pointer;" onclick="openModal(${item.tmdb_id})">${esc(item.title)}</span>
+              <button class="btn-nf-gray" style="padding:4px 10px; font-size:0.78rem;" onclick="clearFeedbackFromProfile(${item.tmdb_id}, event)">Undo</button>
+            </div>`).join('') : '<p style="color:#b3b3b3;">No disliked movies yet.</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function clearFeedbackFromProfile(tid, ev) {
+  if (ev) ev.stopPropagation();
+  try {
+    await api(`/feedback/${tid}`, { method: 'DELETE' });
+    await refreshProfile();
+    showToast('Feedback removed');
+    renderProfile();
+  } catch (e) { showToast(e.message); }
+}
+
+async function handleLogin(ev) {
+  ev.preventDefault();
+  try {
+    const res = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        identifier: document.getElementById('loginIdent').value,
+        password: document.getElementById('loginPass').value,
+      }),
+    });
+    state.token = res.access_token;
+    localStorage.setItem('cinematch_token', state.token);
+    await refreshProfile();
+    showToast(`Welcome back, ${res.user.display_name}!`);
+    navigate('for_you');
+  } catch (e) { showToast(e.message); }
+}
+
+async function handleRegister(ev) {
+  ev.preventDefault();
+  const genres = [...document.querySelectorAll('#regGenres .chip.selected')].map(el => el.textContent.trim());
+  try {
+    const res = await api('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: document.getElementById('regUser').value,
+        email: document.getElementById('regEmail').value,
+        display_name: document.getElementById('regName').value || document.getElementById('regUser').value,
+        password: document.getElementById('regPass').value,
+        favourite_genres: genres,
+        preferred_languages: ['en'],
+      }),
+    });
+    state.token = res.access_token;
+    localStorage.setItem('cinematch_token', state.token);
+    await refreshProfile();
+    showToast('Account created! Building your personalized picks...');
+    navigate('for_you');
+  } catch (e) { showToast(e.message); }
+}
+
+async function savePreferences() {
+  const genres = [...document.querySelectorAll('#prefGenres .chip.selected')].map(el => el.textContent.trim());
+  const langs = [...document.querySelectorAll('#prefLangs .chip.selected')].map(el => el.dataset.code);
+  const display_name = document.getElementById('prefName').value;
+  try {
+    await api('/profile/preferences', {
+      method: 'PUT',
+      body: JSON.stringify({ display_name, favourite_genres: genres, preferred_languages: langs.length ? langs : ['en'] }),
+    });
+    await refreshProfile();
+    showToast('Preferences saved!');
+    renderProfile();
+  } catch (e) { showToast(e.message); }
+}
+
+function logout() {
+  state.token = null;
+  state.profile = null;
+  localStorage.removeItem('cinematch_token');
+  updateNavUser();
+  showToast('Signed out');
+  renderProfile();
+}
+
+async function openModal(tmdbId, autoPlayTrailer = false) {
+  const modal = document.getElementById('detailsModal');
+  const box = document.getElementById('detailsModalContent');
+  modal.classList.add('open');
+  box.innerHTML = `<div style="padding:48px; text-align:center; color:#b3b3b3;">Loading movie details &amp; trailer...</div>`;
+
+  try {
+    const d = await api(`/movie/id/${tmdbId}`);
+    registerMovie(d);
+    const saved = wlIds().has(Number(tmdbId));
+    const fb = fbMap()[Number(tmdbId)];
+    const myR = ratingMap()[Number(tmdbId)] || 0;
+    const bg = d.backdrop_url || d.poster_url || '';
+    const genres = (d.genres || []).map(g => g.name).filter(Boolean);
+    const hasTrailer = Boolean(d.trailer_embed_url);
+
+    let tfidfHtml = '';
+    let genreHtml = '';
+    try {
+      const bundle = await api(`/movie/search?query=${encodeURIComponent(d.title)}&tfidf_top_n=10&genre_limit=10`);
+      const tCards = (bundle.tfidf_recommendations || []).filter(x => x.tmdb?.tmdb_id).map(x => ({ ...x.tmdb, explanation: `Content similarity ${(x.score * 100).toFixed(0)}%` }));
+      const gCards = bundle.genre_recommendations || [];
+      if (tCards.length) tfidfHtml = `<h3 style="margin:24px 0 10px 0;">More Like This (TF-IDF Similarity)</h3><div class="nf-grid">${tCards.slice(0, 8).map(c => buildCardHTML(c)).join('')}</div>`;
+      if (gCards.length) genreHtml = `<h3 style="margin:24px 0 10px 0;">Related Genre Picks</h3><div class="nf-grid">${gCards.slice(0, 8).map(c => buildCardHTML(c)).join('')}</div>`;
+    } catch {}
+
+    box.innerHTML = `
+      <div class="nf-trailer-box ${autoPlayTrailer && hasTrailer ? 'active' : ''}" id="modalTrailerBox">
+        <button class="nf-modal-close" onclick="closeModal()">✕</button>
+        ${hasTrailer ? `<iframe id="modalTrailerFrame" src="${autoPlayTrailer ? esc(d.trailer_embed_url) : ''}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : ''}
+      </div>
+      <div class="nf-modal-hero" id="modalHeroBox" style="${autoPlayTrailer && hasTrailer ? 'display:none;' : ''} background-image:url('${esc(bg)}')">
+        <button class="nf-modal-close" onclick="closeModal()">✕</button>
+        <div class="nf-modal-hero-inner">
+          <h1 style="font-size:2.1rem; margin-bottom:10px;">${esc(d.title)}</h1>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            ${hasTrailer ? `<button class="btn-nf-white" onclick="playModalTrailer('${esc(d.trailer_embed_url)}')">▶ Play Trailer</button>` : ''}
+            <button class="btn-nf-gray" data-wl-id="${tmdbId}" data-wl-mode="text" onclick="toggleWatchlistById(${tmdbId}, event)">${saved ? '✓ In My List' : '+ My List'}</button>
+            <button class="btn-nf-gray" onclick="markWatchedById(${tmdbId})">📺 Mark Watched</button>
+            <button class="btn-circle ${fb==='like'?'active':''}" data-fb-like="${tmdbId}" onclick="sendFeedbackById(${tmdbId}, 'like', event)">👍</button>
+            <button class="btn-circle ${fb==='dislike'?'active-neg':''}" data-fb-dislike="${tmdbId}" onclick="sendFeedbackById(${tmdbId}, 'dislike', event)">👎</button>
+          </div>
+        </div>
+      </div>
+      <div class="nf-modal-body">
+        ${hasTrailer ? `
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+            <button class="btn-nf-red" style="padding:7px 14px; font-size:0.84rem;" onclick="toggleModalTrailer('${esc(d.trailer_embed_url)}')">🎬 Toggle Trailer Player</button>
+            <a href="${esc(d.trailer_url)}" target="_blank" rel="noopener" style="color:#93c5fd; font-size:0.84rem; text-decoration:none;">Open on YouTube ↗</a>
+          </div>` : `<p style="color:#888; font-size:0.82rem; margin-bottom:10px;">No official trailer available on TMDB for this title.</p>`}
+        <div class="nf-hero-meta">
+          <span class="match-badge">${d.vote_average ? Math.min(99, Math.round(d.vote_average * 10 + 12)) + '% Match' : 'Recommended'}</span>
+          <span>${esc((d.release_date || '').slice(0, 4) || '—')}</span>
+          <span>${esc((d.original_language || 'en').toUpperCase())}</span>
+          ${d.vote_average ? `<span style="color:var(--nf-amber);">★ ${Number(d.vote_average).toFixed(1)}</span>` : ''}
+        </div>
+        <p style="color:#e5e5e5; line-height:1.6; margin-bottom:14px;">${esc(d.overview || 'No overview available.')}</p>
+        <div style="margin-bottom:16px;">${genres.map(g => `<span class="chip">${esc(g)}</span>`).join('')}</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="color:#b3b3b3; font-size:0.88rem;">Rate this movie:</span>
+          <span class="star-bar">
+            ${[1,2,3,4,5].map(s => `<button class="star-btn ${myR>=s?'filled':''}" onclick="rateMovieById(${tmdbId}, ${s})">★</button>`).join('')}
+          </span>
+        </div>
+        ${tfidfHtml}
+        ${genreHtml}
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = `<div style="padding:36px;"><button class="nf-modal-close" onclick="closeModal()">✕</button><p style="color:#f87171;">${esc(e.message)}</p></div>`;
+  }
+}
+
+function playModalTrailer(embedUrl) {
+  const tBox = document.getElementById('modalTrailerBox');
+  const hBox = document.getElementById('modalHeroBox');
+  const frame = document.getElementById('modalTrailerFrame');
+  if (tBox && frame) {
+    frame.src = embedUrl;
+    tBox.classList.add('active');
+    if (hBox) hBox.style.display = 'none';
+  }
+}
+
+function toggleModalTrailer(embedUrl) {
+  const tBox = document.getElementById('modalTrailerBox');
+  const hBox = document.getElementById('modalHeroBox');
+  const frame = document.getElementById('modalTrailerFrame');
+  if (!tBox || !frame) return;
+  if (tBox.classList.contains('active')) {
+    frame.src = '';
+    tBox.classList.remove('active');
+    if (hBox) hBox.style.display = 'flex';
+  } else {
+    playModalTrailer(embedUrl);
+  }
+}
+
+async function markWatchedQuick(movie) {
+  if (!movie) return;
+  if (!state.token) { showToast('Sign in on Profile to track watch history.'); return; }
+  try {
+    await api('/history', { method: 'POST', body: JSON.stringify(moviePayload(movie)) });
+    await refreshProfile();
+    showToast(`Marked "${movie.title}" as watched`);
+  } catch (e) { showToast(e.message); }
+}
+
+async function markWatchedById(tid) {
+  return markWatchedQuick(state.movies[Number(tid)]);
+}
+
+function closeModal() {
+  const frame = document.getElementById('modalTrailerFrame');
+  if (frame) frame.src = '';
+  document.getElementById('detailsModal').classList.remove('open');
+}
+
+function navigate(view) {
+  state.view = view;
+  document.querySelectorAll('.nf-link').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderCurrentView(true);
+}
+
+function renderCurrentView() {
+  if (state.view === 'home') renderHome();
+  else if (state.view === 'for_you') renderForYou();
+  else if (state.view === 'mood') renderMood();
+  else if (state.view === 'watchlist') renderWatchlist();
+  else if (state.view === 'profile') renderProfile();
+  else if (state.view === 'search') renderSearchResults(state.searchQuery);
+}
+
+// Navbar scroll + search autocomplete
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+const searchInput = document.getElementById('navSearchInput');
+const acBox = document.getElementById('navAutocomplete');
+let searchTimer = null;
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  clearTimeout(searchTimer);
+  if (q.length < 2) { acBox.style.display = 'none'; return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const data = await api(`/tmdb/search?query=${encodeURIComponent(q)}`);
+      const res = (data.results || []).slice(0, 6);
+      if (!res.length) { acBox.style.display = 'none'; return; }
+      acBox.innerHTML = res.map(m => {
+        const poster = m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : (m.poster_url || '');
+        const yr = (m.release_date || '').slice(0, 4);
+        return `
+          <div class="nf-ac-item" onclick="acBox.style.display='none'; openModal(${m.id})">
+            <img src="${esc(poster)}" onerror="this.style.visibility='hidden'" />
+            <div>
+              <div style="font-size:0.88rem; font-weight:600;">${esc(m.title)}</div>
+              <div style="font-size:0.76rem; color:#999;">${yr || 'Movie'}</div>
+            </div>
+          </div>`;
+      }).join('');
+      acBox.style.display = 'block';
+    } catch { acBox.style.display = 'none'; }
+  }, 240);
+});
+
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && searchInput.value.trim()) {
+    acBox.style.display = 'none';
+    state.searchQuery = searchInput.value.trim();
+    state.view = 'search';
+    document.querySelectorAll('.nf-link').forEach(b => b.classList.remove('active'));
+    renderSearchResults(state.searchQuery);
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nf-search-wrap')) acBox.style.display = 'none';
+});
+
+(async function init() {
+  try { state.meta = await api('/meta/options'); } catch {}
+  await refreshProfile();
+  const params = new URLSearchParams(window.location.search);
+  const qView = params.get('view');
+  const qMood = params.get('mood');
+  if (qMood) state.selectedMood = qMood;
+  if (qView && ['home', 'for_you', 'mood', 'watchlist', 'profile'].includes(qView)) {
+    navigate(qView);
+  } else {
+    renderHome();
+  }
+})();
+</script>
+</body>
+</html>
